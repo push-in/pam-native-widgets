@@ -62,6 +62,8 @@ Widgets are not a background PHP runtime: prepare their display model in the app
 | iOS | 16.0+ | WidgetKit, SwiftUI; generated `PamWidgets` extension and app group entitlement |
 | PAM Native | 0.8.0 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
 
+**Privacy manifests.** The plugin ships a `PrivacyInfo.xcprivacy` for its code in the app target and one for its extension. They declare the App Group `UserDefaults` suite (`1C8F.1`) and every other required reason API the plugin calls, so App Store Connect accepts the upload without changes to the app's own manifest.
+
 <a id="what-you-can-build"></a>
 ## <picture><img src=".github/assets/icons/sparkle.svg" width="22" height="22" alt=""></picture> What you can build
 
