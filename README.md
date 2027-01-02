@@ -49,7 +49,19 @@ use Pam\Native\Widgets\Widgets;
     ),
     static fn (bool $updated, ?string $error) => null,
 );
+
+(new Widgets())->update(
+    'open-orders',
+    new WidgetContent(title: 'Open orders', value: '7', deepLink: 'myapp://orders'),
+    static fn (bool $updated, ?string $error) => null,
+);
 ```
+
+Each identifier keeps its own content. The user chooses which one a placed widget shows: on Android in the
+configuration screen (shown when the widget is placed on Android 8 to 11, and from the widget's settings on
+Android 12 and later), on iOS 17 and later with "Edit Widget". A widget without a choice, and every widget
+on iOS 16, shows the most recent update. The app keeps at most 32 identifiers; publishing another drops
+the least recently updated one.
 
 Widgets are not a background PHP runtime: prepare their display model in the app, then call `Widgets::update()`. State goes through process-safe shared storage; on iOS that is the app group `group.<application-id>.pam-native`, shared by the generated app and widget targets. Keep values small and non-sensitive because they can appear while the device is locked. The identifier is stable application metadata, not a per-device widget instance ID.
 
@@ -58,8 +70,8 @@ Widgets are not a background PHP runtime: prepare their display model in the app
 
 | Platform | Support | Notes |
 | --- | --- | --- |
-| Android | API 26+ | App Widget receiver `PamWidgetProvider`; no permissions declared |
-| iOS | 16.0+ | WidgetKit, SwiftUI; generated `PamWidgets` extension and app group entitlement |
+| Android | API 26+ | App Widget receiver `PamWidgetProvider` and its configuration activity; no permissions declared |
+| iOS | 16.0+ | WidgetKit, SwiftUI, App Intents (iOS 17+ configuration); generated `PamWidgets` extension and app group entitlement |
 | PAM Native | 0.8.0 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
 
 **Privacy manifests.** The plugin ships a `PrivacyInfo.xcprivacy` for its code in the app target and one for its extension. They declare the App Group `UserDefaults` suite (`1C8F.1`) and every other required reason API the plugin calls, so App Store Connect accepts the upload without changes to the app's own manifest.
@@ -82,7 +94,7 @@ Widgets are not a background PHP runtime: prepare their display model in the app
 
 | API | Responsibility |
 | --- | --- |
-| `Widgets::update(string $identifier, WidgetContent $content, Closure $complete)` | Publish bounded, process-safe widget state; `$complete(bool $updated, ?string $error)` |
+| `Widgets::update(string $identifier, WidgetContent $content, Closure $complete)` | Publish bounded, process-safe widget state for one identifier (1 to 64 of `A-Z a-z 0-9 _ . -`, starting with a letter or digit); `$complete(bool $updated, ?string $error)` |
 | `WidgetContent(title, subtitle, value, deepLink)` | Title (at most 128 bytes), subtitle (256), value (128) and an optional `scheme://` deep link (2048) |
 
 Widget content is intentionally bounded; use deep links to open rich application screens.
@@ -99,7 +111,7 @@ Widget content is intentionally bounded; use deep links to open rich application
 <a id="troubleshooting"></a>
 ## <picture><img src=".github/assets/icons/bug.svg" width="22" height="22" alt=""></picture> Troubleshooting
 
-- **iOS widget is empty:** verify the shared app group and extension signing.
+- **iOS widget is empty:** verify the shared app group and extension signing. A widget configured with an identifier the app no longer publishes is empty too: choose another one.
 - **Android widget is stale:** publish new state before requesting refresh.
 - **A deep link opens the wrong screen:** validate it through the main app router.
 - **Native integration is stale:** run `pam doctor --fix`, rebuild the native host, and inspect the first reported diagnostic.
