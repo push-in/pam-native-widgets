@@ -5,9 +5,10 @@
 - Each identifier passed to `Widgets::update()` now keeps its own content. Before, Android and iOS stored
   one snapshot, so every placed widget showed the last update whatever its identifier. The user picks
   which identifier a placed widget shows: on Android in a configuration screen (when the widget is placed
-  on Android 8 to 11, and from the widget's settings on Android 12 and later), on iOS 17 and later in the
-  widget's "Edit Widget" menu. A widget without a choice, and every widget on iOS 16, shows the most
-  recent update, as before; the content stored by 0.2.x shows until the first update.
+  on Android 8 to 11, and from the widget's settings on Android 12 and later); on iOS 17 and later the
+  gallery adds a second PAM Native widget whose content is chosen with "Edit Widget". The existing
+  widget, placed ones included, still shows the most recent update (as does an Android widget without
+  a choice); the content stored by 0.2.x shows until the first update.
 - iOS: the widget extension found its app group by removing every `.widgets` from its bundle ID, so an
   application ID such as `com.acme.widgets.app` read the wrong group and the widget stayed empty. Only
   the final `.widgets` is removed now.

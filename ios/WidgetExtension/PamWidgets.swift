@@ -38,9 +38,7 @@ struct PamWidgetView: View {
     }
 }
 
-private let widgetKind = "PamNativeWidget"
-
-// iOS 16: one widget that shows the most recent update.
+// Shows the most recent update, on every iOS version (the widget of 0.2.x).
 struct PamProvider: TimelineProvider {
     func placeholder(in context: Context) -> PamEntry { placeholderEntry }
 
@@ -54,18 +52,19 @@ struct PamProvider: TimelineProvider {
 }
 
 struct PamNativeWidget: Widget {
-    let kind = widgetKind
+    let kind = "PamNativeWidget"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PamProvider()) { PamWidgetView(entry: $0) }
             .configurationDisplayName("PAM Native")
-            .description("Live information from your app.")
+            .description("The latest update from your app.")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
-// iOS 17 and later: the same kind, and the user picks which identifier it shows
-// (none = the most recent update, as on iOS 16).
+// iOS 17 and later also offer a widget where the user picks which identifier it
+// shows (none = the most recent update). It has its own kind: WidgetBundleBuilder
+// has no if/else, and widgets already placed keep theirs.
 @available(iOS 17.0, *)
 struct PamWidgetEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Widget"
@@ -116,25 +115,22 @@ struct PamIntentProvider: AppIntentTimelineProvider {
 
 @available(iOS 17.0, *)
 struct PamNativeConfigurableWidget: Widget {
-    let kind = widgetKind
+    let kind = "PamNativeConfigurableWidget"
 
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: kind, intent: PamWidgetIntent.self, provider: PamIntentProvider()) { PamWidgetView(entry: $0) }
             .configurationDisplayName("PAM Native")
-            .description("Live information from your app.")
+            .description("Choose what it shows with Edit Widget.")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
 @main
 struct PamWidgetsBundle: WidgetBundle {
-    // WidgetBundleBuilder has no if/else: exactly one of the two is in the bundle.
     var body: some Widget {
+        PamNativeWidget()
         if #available(iOS 17.0, *) {
             PamNativeConfigurableWidget()
-        }
-        if #unavailable(iOS 17.0) {
-            PamNativeWidget()
         }
     }
 }

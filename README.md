@@ -59,8 +59,9 @@ use Pam\Native\Widgets\Widgets;
 
 Each identifier keeps its own content. The user chooses which one a placed widget shows: on Android in the
 configuration screen (shown when the widget is placed on Android 8 to 11, and from the widget's settings on
-Android 12 and later), on iOS 17 and later with "Edit Widget". A widget without a choice, and every widget
-on iOS 16, shows the most recent update. The app keeps at most 32 identifiers; publishing another drops
+Android 12 and later). On iOS 17 and later the widget gallery has a second PAM Native widget whose content
+is chosen with "Edit Widget"; the first one, as on iOS 16, shows the most recent update, and so does an
+Android widget without a choice. The app keeps at most 32 identifiers; publishing another drops
 the least recently updated one.
 
 Widgets are not a background PHP runtime: prepare their display model in the app, then call `Widgets::update()`. State goes through process-safe shared storage; on iOS that is the app group `group.<application-id>.pam-native`, shared by the generated app and widget targets. Keep values small and non-sensitive because they can appear while the device is locked. The identifier is stable application metadata, not a per-device widget instance ID.
