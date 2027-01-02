@@ -23,7 +23,8 @@
     "ios": {
         "minimumVersion": "16.0",
         "sourceDirs": [
-            "ios/Sources"
+            "ios/Sources",
+            "ios/Shared"
         ],
         "resourceDirs": [
             "ios/Resources"
@@ -39,7 +40,8 @@
                 "name": "PamWidgets",
                 "bundleSuffix": "widgets",
                 "sourceDirs": [
-                    "ios/WidgetExtension"
+                    "ios/WidgetExtension",
+                    "ios/Shared"
                 ],
                 "resourceDirs": [
                     "ios/WidgetExtensionResources"

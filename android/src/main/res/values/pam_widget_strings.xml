@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pam_widget_choose">Show in this widget</string>
+    <string name="pam_widget_latest">Latest update</string>
+</resources>
